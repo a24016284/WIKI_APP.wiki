@@ -1,0 +1,99 @@
+__TOC__
+
+= Introduction =
+Un modèle de conception (ou design pattern) est une solution éprouvée à un problème récurrent dans la conception logicielle. Il ne s’agit pas d’un morceau de code prêt à l’emploi, mais d’un schéma général, d’une structure conceptuelle que les développeurs peuvent adapter à différents contextes. Les modèles de conception permettent d’améliorer la qualité du logiciel en rendant l’architecture plus claire, réutilisable, maintenable et cohérente. Ils servent également de langage commun entre développeurs, facilitant la communication et la compréhension des choix architecturaux.
+
+= Le Singleton =
+<img align="right" src="https://github.com/Lou-Decamps/APP/blob/main/Capture%20d'%C3%A9cran%202025-12-04%20104952.png"/>
+
+== 1. Rôle dans l'architecture logicielle ==
+Le singleton en architecture logicielle a plusieurs buts tels que garantir qu’une seule instance de classe existe tout au long du cycle de vie de l’application, gérer les ressources partagées (configurations, connexions aux BD), ce qui permet d’éviter les conflits et les incohérences, encapsuler la ressource et rendre l’accès contrôlé grâce à une interface dédiée, optimiser la consommation de mémoire ce qui permet d'éviter le gaspillage des ressources, et diminuer le risque de bugs dû à la duplication.
+
+== 2. Avantages ==
+Le Singleton présente plusieurs avantages comme le fait d'éviter les incohérences et les conflits lors d’accès à une ressource partagée, il permet aussi un accès centralisé, protège l’instance contre des manipulations non désirées et ajoute des mécanismes comme le logging ou le filtrage. De plus, comme vu précédemment, il réduit la consommation de mémoire et évite la multiplication des variables globales.
+
+== 3. Inconvénients ==
+Le Singleton présente quelques inconvénients car il complexifie les tests unitaires, vu que son état persiste et qu'il rend le code rigide (il est compliqué de changer d'instance). De plus, le point d’accès global masque les dépendances réelles entre modules et le Singleton peut montrer un manque de dépendances au niveau des modules.
+
+== 4. Variantes du Singleton ==
+Le Factory Method, qui fait partie de la famille des constructeurs ou créateurs, est souvent utilisé en combinaison avec le Singleton. Dans ce schéma, le Singleton garantit qu’une seule instance d’une classe spécifique existe dans l’application, tandis que le Factory Method centralise et contrôle la création des objets, permettant ainsi de standardiser et de gérer la génération des instances de manière flexible et cohérente.
+{| class="wikitable" style="width:100%;"
+! Singleton
+! Factory Method
+
+|-
+|
+<pre>
+class SingletonService {
+    private static instance = null   // Stocke l'instance unique
+
+    private constructor() {          // Empêche la création directe
+        // initialisation
+    }
+
+    // Méthode pour obtenir l'instance unique
+    static getInstance() {
+        if instance == null {        // Si aucune instance n'existe encore
+            instance = new SingletonService() // On crée l'instance
+        }
+        return instance              // On retourne toujours la même instance
+    }
+
+    run() {
+        print("Exécution du service")
+    }
+}
+
+// --- Utilisation ---
+service1 = SingletonService.getInstance() // Récupère l'instance unique
+service2 = SingletonService.getInstance() // Même instance que service1
+// service1 et service2 sont identiques
+</pre>
+|
+<pre>
+// Classe abstraite ou interface pour définir la méthode de création
+class ServiceFactory {
+    abstract createService()  // Chaque sous-classe implémente cette méthode
+}
+
+// Sous-classe qui crée un EmailService
+class EmailServiceFactory extends ServiceFactory {
+    createService() {
+        return new EmailService() // Nouvelle instance EmailService
+    }
+}
+
+// Sous-classe qui crée un SMSService
+class SMSServiceFactory extends ServiceFactory {
+    createService() {
+        return new SMSService()   // Nouvelle instance SMSService
+    }
+}
+
+// --- Utilisation ---
+factory = new EmailServiceFactory()
+service = factory.createService()   // Crée une nouvelle instance EmailService
+
+factory2 = new SMSServiceFactory()
+service2 = factory2.createService() // Crée une nouvelle instance SMSService
+</pre>
+|}
+
+== 5. Exemples d'utilisation correcte ==
+Le Singleton est particulièrement utile lorsqu’une seule instance d’une classe doit gérer ou coordonner certaines actions dans une application. Il est souvent utilisé pour des composants tels que la journalisation, les paramètres de configuration ou la connexion à une base de données, où il est essentiel qu’un seul objet centralise toutes les opérations.
+Pour l’implémenter, on crée une classe avec un constructeur privé, empêchant toute création directe d’instances. Une méthode statique est ensuite définie pour retourner l’instance unique de la classe, généralement stockée dans une variable statique et initialisée seulement lors du premier appel.
+Un exemple typique est une classe de journalisation (Logger). En limitant la création à une seule instance, on garantit que tous les journaux de l’application sont écrits dans le même fichier, ce qui évite les conflits et assure la cohérence des informations enregistrées.
+
+== 6. Quand éviter le Singleton ==
+
+Il existe plusieurs situations où il est préférable d’éviter d’utiliser le modèle Singleton. Tout d’abord, lorsqu’on souhaite rendre une application facilement testable, le Singleton devient un obstacle : il impose une instance unique impossible à remplacer par un faux objet ou une simulation, ce qui complique fortement les tests unitaires. De plus, le Singleton introduit un état global, comparable à une variable globale, ce qui peut entraîner des comportements imprévisibles et des bugs difficiles à diagnostiquer, surtout dans les projets complexes. Dans les environnements multithread, son utilisation peut également poser problème : si la gestion de l’accès à l’instance unique n’est pas soigneusement sécurisée, des conditions de concurrence peuvent apparaître, provoquant des erreurs difficiles à reproduire. Le Singleton réduit aussi la flexibilité du code, car il impose qu’une seule instance existe, ce qui limite l’évolution ou l’adaptation de l’architecture au fil du temps.
+Enfin, dans de nombreux frameworks modernes, la gestion des instances est déjà assurée par des mécanismes intégrés (comme l’injection de dépendances). Dans ces contextes, le Singleton devient redondant, voire contre-productif, car il va à l’encontre des pratiques contemporaines de modularité et de découplage.
+== 7. Sources ==
+* [https://cdn.bookey.app/files/pdf/book/fr/design-patterns-%E2%80%93-catalogue-de-mod%C3%A8les-de-conception-r%C3%A9utilisables.pdf Design Patterns – Catalogue de modèles de conception réutilisables (PDF)]
+* [https://fr.wikipedia.org/wiki/Patron_de_conception Patron de conception — Wikipedia]
+* [https://www.geeksforgeeks.org/system-design/singleton-design-pattern/?utm_source=chatgpt.com Singleton Design Pattern — GeeksforGeeks]
+* [https://fr.wikipedia.org/wiki/Singleton_%28patron_de_conception%29?utm_source=chatgpt.com Singleton (patron de conception) — Wikipedia]
+* [https://www.mickael-martin-nevot.com/univ-amu/iut/but-informatique/qualite-de-developpement/ Qualité de développement — IUT AMU / Mickael‑Martin‑Nevot]
+
+
+
